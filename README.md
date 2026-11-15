@@ -172,25 +172,6 @@ Set these in the environment (a template is in `.env.example`).
 | `APP_NAME` | Name shown in page titles | API & Webhook Reliability Monitor |
 | `HOST`, `PORT`, `RELOAD` | Used by `run.py` only | `127.0.0.1`, `8000`, `1` |
 
-<details>
-<summary>🐛 Problems found and fixed in this version</summary>
-
-<br>
-
-- **`max_retries=1` never retried.** The limit was compared against the total number of attempts, so one retry meant zero. It now counts retries after the first attempt.
-- **The shared secret was forwarded to the target.** Every header was copied, including `X-Webhook-Secret`, so the receiving service learned the monitor's own credential. It was also saved with the event and shown on the event page. It is now redacted before storing and never forwarded.
-- **Formula injection in exports.** A webhook body such as `=HYPERLINK(...)` became a live formula when the Excel or CSV export was opened. Cells that start with `=`, `+`, `-`, or `@` are now written as text.
-- **Invalid requests stayed `queued` forever.** They were marked as waiting to be forwarded but never forwarded. They are now marked `skipped`.
-- **No limit on request size.** A single huge body went straight into the database. The default limit is 1 MB.
-- **The sidebar always said "Retry worker active".** It now reflects the real state of the worker.
-- **`/health` only returned a constant.** It now checks the database.
-- **"Searchable" history had no search.** `/api/events` now filters by endpoint, status, and text. Text search treats `%` and `_` as ordinary characters.
-- **`seed_demo.py` erased the database without asking**, and **`run.py` listened on every network interface with auto-reload on.** The seed script now asks for `--reset`, and the server binds to localhost by default.
-- **The README referred to a missing `.env.example`.** The file exists now.
-- **Test setup was slow on some disks.** Creating a SQLite file took about 2.5 seconds per test on Windows, which made the suite take almost two minutes. Tests use an in-memory database and finish in about 3 seconds.
-
-</details>
-
 ## 🧪 Tests
 
 ```bash
